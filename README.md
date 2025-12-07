@@ -16,12 +16,6 @@ uv sync
 uv run python scripts/run_tts.py
 ```
 
-### 3. Test All Models
-
-```bash
-uv run python test_all_models.py
-```
-
 ## Supported Models
 
 | Model          | Status              | Speed       | Quality              | Notes                   |
@@ -61,16 +55,6 @@ from scripts.run_tts import run_tts
 
 # Generate speech
 run_tts("speecht5", "Payment was successful.", "audio/output.wav")
-```
-
-### Test All Models
-
-```python
-# Run comprehensive test
-python test_all_models.py
-
-# Test one model with all prompts
-python test_all_models.py --all-prompts speecht5
 ```
 
 ### Use Banking/Insurance Prompts
