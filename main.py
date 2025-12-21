@@ -8,10 +8,13 @@ from models import (
 from prompts.prompts import get_prompts
 
 def main():
-    Kokoro.run()
-    Maya.run()
-    Vibevoice.run()
-    Openvoice.run()
+    prompts = get_prompts()[0:1]
+    
+    Kokoro.run(prompts)
+    
+    # Maya.run(prompts)
+    # Vibevoice.run(prompts)
+    # Openvoice.run(prompts)
 
     
 
