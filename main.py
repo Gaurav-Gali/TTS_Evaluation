@@ -1,6 +1,5 @@
-def main():
-    print("Hello from tts-evaluation!")
-
+from exec.generate import Generate
 
 if __name__ == "__main__":
-    main()
+    generate = Generate()
+    generate.audio("Hello world")
