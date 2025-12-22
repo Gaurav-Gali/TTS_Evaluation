@@ -1,20 +1,66 @@
 import sounddevice as sd
 import soundfile as sf
+from rich.console import Console
 
 class Metrics:
     def __init__(self):
         pass
 
     @staticmethod
-    def play(audio_path:str):
+    def play(audio_path: str):
+        console = Console()
         data, samplerate = sf.read(audio_path)
+        console.print(f"[cyan]Playing audio:[/cyan] {audio_path}")
         sd.play(data, samplerate)
         sd.wait()
+
     
     @staticmethod
     def get_audio(model:str = "reference"):
         import os
-        base_path = f"audio_outputs/{model}"
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        base_path = os.path.join(project_root, "audio_outputs", model)
+        result = {}
+        
+        if not os.path.exists(base_path):
+            return result
+        
+        for category_type in os.listdir(base_path):
+            category_type_path = os.path.join(base_path, category_type)
+            if not os.path.isdir(category_type_path):
+                continue
+            
+            if category_type not in result:
+                result[category_type] = {}
+            
+            for category in os.listdir(category_type_path):
+                category_path = os.path.join(category_type_path, category)
+                if not os.path.isdir(category_path):
+                    continue
+                
+                if category not in result[category_type]:
+                    result[category_type][category] = {}
+                
+                for gender in os.listdir(category_path):
+                    gender_path = os.path.join(category_path, gender)
+                    if not os.path.isdir(gender_path):
+                        continue
+                    
+                    audio_files = []
+                    for file in os.listdir(gender_path):
+                        file_path = os.path.join(gender_path, file)
+                        if os.path.isfile(file_path):
+                            audio_files.append(file_path)
+                    
+                    result[category_type][category][gender] = sorted(audio_files)
+        
+        return result
+
+    @staticmethod
+    def get_audio_by_category(model:str = "reference", category_type:str = "core"):
+        import os
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        base_path = os.path.join(project_root, "audio_outputs", model, category_type)
         result = {}
         
         if not os.path.exists(base_path):
@@ -25,48 +71,11 @@ class Metrics:
             if not os.path.isdir(category_path):
                 continue
             
-            for metric in os.listdir(category_path):
-                metric_path = os.path.join(category_path, metric)
-                if not os.path.isdir(metric_path):
-                    continue
-                
-                if metric not in result:
-                    result[metric] = {}
-                
-                for gender in os.listdir(metric_path):
-                    gender_path = os.path.join(metric_path, gender)
-                    if not os.path.isdir(gender_path):
-                        continue
-                    
-                    audio_files = []
-                    for file in os.listdir(gender_path):
-                        file_path = os.path.join(gender_path, file)
-                        if os.path.isfile(file_path):
-                            audio_files.append(file_path)
-                    
-                    result[metric][gender] = sorted(audio_files)
-        
-        return result
-
-    @staticmethod
-    def get_audio_by_category(model:str = "reference", category:str = "core"):
-        import os
-        base_path = f"audio_outputs/{model}/{category}"
-        result = {}
-        
-        if not os.path.exists(base_path):
-            return result
-        
-        for metric in os.listdir(base_path):
-            metric_path = os.path.join(base_path, metric)
-            if not os.path.isdir(metric_path):
-                continue
+            if category not in result:
+                result[category] = {}
             
-            if metric not in result:
-                result[metric] = {}
-            
-            for gender in os.listdir(metric_path):
-                gender_path = os.path.join(metric_path, gender)
+            for gender in os.listdir(category_path):
+                gender_path = os.path.join(category_path, gender)
                 if not os.path.isdir(gender_path):
                     continue
                 
@@ -76,6 +85,6 @@ class Metrics:
                     if os.path.isfile(file_path):
                         audio_files.append(file_path)
                 
-                result[metric][gender] = sorted(audio_files)
+                result[category][gender] = sorted(audio_files)
         
         return result

@@ -5,5 +5,6 @@ from prompts import Prompts
 if __name__ == "__main__":
     generate = Generate()
 
-    print("CREL")
-
+    Metrics.play(
+        Metrics.get_audio()['core']['natural_conversational_flow']['male'][0]
+    )
