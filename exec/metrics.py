@@ -5,6 +5,8 @@ from typing import Dict
 import librosa
 import numpy as np
 from exec.compute import Compute
+import uuid
+from db.evaluation_repository import EvaluationRepository
 
 class Metrics:
     def __init__(self):
@@ -108,4 +110,62 @@ class Metrics:
         }
 
         return computed_metrics
-        
+    
+    @staticmethod
+    def compute_all(
+        *,
+        ref_audio: Dict,
+        gen_audio: Dict,
+        model_id: str,
+        evaluations_repo: EvaluationRepository,
+    ):
+        for category_group in ref_audio:
+            if category_group not in gen_audio:
+                raise ValueError(
+                    f"Missing category_group in gen_audio: {category_group}"
+                )
+
+            for category in ref_audio[category_group]:
+                if category not in gen_audio[category_group]:
+                    raise ValueError(
+                        f"Missing category in gen_audio: "
+                        f"{category_group}/{category}"
+                    )
+
+                for gender in ref_audio[category_group][category]:
+                    if gender not in gen_audio[category_group][category]:
+                        raise ValueError(
+                            f"Missing gender in gen_audio: "
+                            f"{category_group}/{category}/{gender}"
+                        )
+
+                    ref_list = ref_audio[category_group][category][gender]
+                    gen_list = gen_audio[category_group][category][gender]
+
+                    if len(ref_list) != len(gen_list):
+                        raise ValueError(
+                            f"Audio count mismatch for "
+                            f"{category_group}/{category}/{gender}: "
+                            f"{len(ref_list)} ref vs {len(gen_list)} gen"
+                        )
+
+                    for idx, (ref_path, gen_path) in enumerate(
+                        zip(ref_list, gen_list)
+                    ):
+                        raw_metrics = Metrics.compute(
+                            ref_path=ref_path,
+                            gen_path=gen_path,
+                        )
+
+                        evaluations_repo.add({
+                            "eval_id": str(uuid.uuid4()),
+                            "model_id": model_id,
+                            "category": category,
+                            "category_group": category_group,
+                            "voice": gender,
+                            "prompt_id": f"{category}_{gender}_{idx+1}",
+                            **raw_metrics,
+                            "normalized_score": None,
+                            "grade": None,
+                        })
+
