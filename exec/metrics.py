@@ -1,6 +1,10 @@
 import sounddevice as sd
 import soundfile as sf
 from rich.console import Console
+from typing import Dict
+import librosa
+import numpy as np
+from exec.compute import Compute
 
 class Metrics:
     def __init__(self):
@@ -88,3 +92,20 @@ class Metrics:
                 result[category][gender] = sorted(audio_files)
         
         return result
+    
+    @staticmethod
+    def compute(ref_path: str, gen_path: str) -> Dict[str, float]:
+        ref_audio, _ = librosa.load(ref_path, sr=16000)
+        gen_audio, _ = librosa.load(gen_path, sr=16000)
+
+        computed_metrics = {
+            "similarity": Compute.similarity(ref_audio, gen_audio),
+            "mcd": Compute.mcd(ref_audio, gen_audio),
+            "mfcc_l2": Compute.mfcc_l2(ref_audio, gen_audio),
+            "pitch_mae": Compute.pitch_mae(ref_audio, gen_audio),
+            "duration_diff": Compute.duration_diff(ref_audio, gen_audio),
+            "rms_diff": Compute.rms_diff(ref_audio, gen_audio),
+        }
+
+        return computed_metrics
+        
